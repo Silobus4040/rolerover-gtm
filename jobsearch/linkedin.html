@@ -125,6 +125,50 @@
         <div class="stat-card"><b id="sSufficient" style="color:var(--teal)">0</b><span>Sufficient &middot; Skipped</span></div>
       </div>
 
+      <!-- COMPACT LINKEDIN DIRECT QUERY RUNNER -->
+      <div class="card" style="padding:16px 18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <b style="font-size:14px;color:#fff">Direct LinkedIn Post Search (1-by-1 &middot; Auto-Ingest to `AEzEs5bufc7EgSZW`)</b>
+          <span id="liDirectStatus" style="font-size:12px;color:var(--teal)"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:1.6fr 1.2fr 1.2fr .7fr .8fr;gap:10px;align-items:end;margin-bottom:10px">
+          <div>
+            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">APIFY TOKEN</label>
+            <input id="liApifyToken" type="password" placeholder="apify_api_..." style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">LOCATION (FREE TEXT)</label>
+            <input id="liLocInput" list="liLocList" value="Lagos" placeholder="e.g. Lagos, Nigeria, London, Worldwide" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
+            <datalist id="liLocList">
+              <option value="Lagos"><option value="Abuja"><option value="Port Harcourt"><option value="Nigeria">
+              <option value="London"><option value="UK"><option value="USA"><option value="Canada"><option value="worldwide">
+            </datalist>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">OPTIONAL ROLE / CUSTOM</label>
+            <input id="liRoleInput" placeholder="e.g. Software Engineer" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">WINDOW</label>
+            <select id="liPostedLimit" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 8px;font:inherit">
+              <option value="month" selected>30 Days</option>
+              <option value="week">7 Days</option>
+              <option value="24h">24 Hours</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">MAX POSTS</label>
+            <input id="liMaxPosts" type="number" min="10" max="1000" value="1000" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <div id="liPhrasePills" style="display:flex;gap:6px;flex-wrap:wrap;flex:1"></div>
+          <button type="button" id="btnLiRun1by1" class="small" style="padding:8px 14px">&#9889; Run Selected (1-by-1)</button>
+          <button type="button" id="btnLiStop" class="ghost small" style="display:none;border-color:#f87171;color:#f87171">Stop</button>
+        </div>
+        <div id="liDirectLog" style="margin-top:10px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#cbd5e1;max-height:130px;overflow-y:auto;background:#090d14;border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:none"></div>
+      </div>
+
       <div class="card">
         <div class="filter-bar">
           <input id="qFilter" placeholder="Filter by role or country...">
@@ -462,6 +506,90 @@ $('btnScrapeAll').onclick = scrapeAllFlagged;
 $('qFilter').oninput = render;
 
 loadCoverage().then(watchInProgress);
+
+// === Direct LinkedIn Query Runner (1-by-1, 1000 max, 30d) ===
+(function() {
+  const LI_PHRASES = ['send your cv', 'forward your cv', 'submit your cv', 'apply via email', 'hiring', 'we are hiring', 'vacancy', 'hiring remote', 'hiring onsite'];
+  const selected = new Set(['submit your cv', 'apply via email', 'hiring', 'we are hiring', 'vacancy']);
+  let stopReq = false;
+  const tokEl = $('liApifyToken');
+  if (tokEl) tokEl.value = localStorage.getItem('rr_apify_token') || '';
+
+  function renderPills() {
+    $('liPhrasePills').innerHTML = LI_PHRASES.map(p =>
+      `<span class="preset-pill ${selected.has(p) ? 'active' : ''}" data-lip="${esc(p)}">${esc(p)}</span>`
+    ).join('');
+    $('liPhrasePills').querySelectorAll('[data-lip]').forEach(el => {
+      el.onclick = () => {
+        const k = el.dataset.lip;
+        selected.has(k) ? selected.delete(k) : selected.add(k);
+        renderPills();
+      };
+    });
+  }
+
+  function liLog(msg, color) {
+    const box = $('liDirectLog');
+    box.style.display = 'block';
+    const d = document.createElement('div');
+    if (color) d.style.color = color;
+    d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  $('btnLiStop').onclick = () => { stopReq = true; };
+  $('btnLiRun1by1').onclick = async () => {
+    const token = $('liApifyToken').value.trim();
+    if (!token) { alert('Enter your Apify API token first.'); return; }
+    localStorage.setItem('rr_apify_token', token);
+    const loc = $('liLocInput').value.trim();
+    const role = $('liRoleInput').value.trim();
+    const postedLimit = $('liPostedLimit').value;
+    const maxPosts = Math.max(10, Number($('liMaxPosts').value || 1000));
+    const queries = Array.from(selected).map(p => [p, role, loc].filter(Boolean).join(' '));
+    if (!queries.length) { alert('Select at least 1 phrase.'); return; }
+
+    stopReq = false;
+    $('btnLiRun1by1').disabled = true;
+    $('btnLiStop').style.display = '';
+    const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+
+    for (const q of queries) {
+      if (stopReq) { liLog('Stopped by user.', '#fbbf24'); break; }
+      $('liDirectStatus').textContent = `Running: "${q}"...`;
+      liLog(`Starting "${q}" (maxPosts=${maxPosts}, postedLimit=${postedLimit})...`, '#60a5fa');
+      try {
+        const st = await fetch(`https://api.apify.com/v2/acts/harvestapi~linkedin-post-search/runs?token=${encodeURIComponent(token)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ searchQueries: [q], maxPosts, postedLimit, sortBy: 'date' })
+        }).then(r => r.json());
+        const runId = st.data?.id, dsId = st.data?.defaultDatasetId;
+        if (!runId) throw new Error(st.error?.message || 'Failed to start');
+        let status = 'RUNNING';
+        while (['READY', 'RUNNING'].includes(status)) {
+          await new Promise(r => setTimeout(r, 7000));
+          const p = await fetch(`https://api.apify.com/v2/actor-runs/${runId}?token=${encodeURIComponent(token)}`).then(r => r.json());
+          status = p.data?.status || 'FAILED';
+        }
+        if (status !== 'SUCCEEDED') throw new Error('Run ' + status);
+        const items = await fetch(`https://api.apify.com/v2/datasets/${dsId}/items?clean=true&token=${encodeURIComponent(token)}`).then(r => r.json());
+        const withEmail = (items || []).filter(x => EMAIL_RE.test(String(x.content || x.text || x.postText || '')));
+        const ing = await fetch(API_BASE + '/ingest-apify-social-dataset', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ datasetId: dsId, token, platform: 'linkedin', searchKeyword: role || 'hiring', searchCountry: /^worldwide$/i.test(loc) ? null : loc })
+        });
+        liLog(`"${q}" -> ${(items || []).length} posts (${withEmail.length} w/ email) | ingest HTTP ${ing.status}`, '#5eead4');
+      } catch (e) {
+        liLog(`"${q}" FAILED: ${e.message}`, '#f87171');
+      }
+    }
+    $('btnLiRun1by1').disabled = false;
+    $('btnLiStop').style.display = 'none';
+    $('liDirectStatus').textContent = 'Done.';
+  };
+  renderPills();
+})();
 </script>
 
 <!-- ROLEROVER SOCIAL HIRING WELCOME GATE & 1-CLICK VERIFY ENGINE -->
