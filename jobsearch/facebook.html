@@ -393,6 +393,7 @@ async function runSingleApifyQuery(target) {
   } else {
     log(`"${target.query}" -> ${posts} posts (${emails} w/ email)`, '#5eead4');
   }
+  if (window.RRRunHistory) window.RRRunHistory.add({ platform: 'facebook', query: target.query, location: target.locLabel, posts, emails, datasetId, status: autoIngest ? 'INGESTED' : 'SUCCEEDED' });
   return { posts, emails };
 }
 
@@ -502,5 +503,6 @@ $('btnAddCity').onclick = () => {
 renderControls();
 loadDemand();
 </script>
+<script src="run_history.js"></script>
 </body>
 </html>

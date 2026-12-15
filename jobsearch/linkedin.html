@@ -587,6 +587,7 @@ loadCoverage().then(watchInProgress);
           body: JSON.stringify({ datasetId: dsId, token, platform: 'linkedin', searchKeyword: role || 'hiring', searchCountry: /^worldwide$/i.test(loc) ? null : loc })
         });
         liLog(`"${q}" -> ${(items || []).length} posts (${withEmail.length} w/ email) | ingest HTTP ${ing.status}`, '#5eead4');
+        if (window.RRRunHistory) window.RRRunHistory.add({ platform: 'linkedin', query: q, location: loc, posts: (items || []).length, emails: withEmail.length, datasetId: dsId, status: ing.ok ? 'INGESTED' : 'SUCCEEDED' });
       } catch (e) {
         liLog(`"${q}" FAILED: ${e.message}`, '#f87171');
       }
@@ -1319,5 +1320,6 @@ loadCoverage().then(watchInProgress);
 })();
 </script>
 
+<script src="run_history.js"></script>
 </body>
 </html>
