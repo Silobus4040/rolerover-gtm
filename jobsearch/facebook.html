@@ -223,7 +223,7 @@ const DEFAULT_LOCATIONS = [
 const state = {
   roles: [],
   rolePrefixes: new Set(['hiring', 'we are hiring', 'vacancy']),
-  broad: new Set(['send your cv', 'forward your cv', 'submit your cv', 'apply via email', 'hiring', 'we are hiring', 'vacancy']),
+  broad: new Set(),
   locations: JSON.parse(localStorage.getItem('rr_fb_locations_v2') || 'null') || DEFAULT_LOCATIONS,
   running: false,
   stopRequested: false

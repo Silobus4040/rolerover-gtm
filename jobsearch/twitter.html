@@ -428,6 +428,7 @@ async function scrapeOne(role, btn, customDate, customMax) {
     });
     if (!res.ok) throw new Error('Server returned ' + res.status);
     await res.json();
+    window.RRRunHistory?.add({ platform: 'x', query: role, location: '', status: 'STARTED' });
     $('pageStatus').innerHTML = '<span style="color:var(--teal)">&#10003; Started scrape for "' + esc(role) + '" - watching progress...</span>';
     await loadCoverage();
   } catch (err) {

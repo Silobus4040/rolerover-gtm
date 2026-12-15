@@ -11,24 +11,41 @@
   }
 
   function ensureUI() {
-    if (document.getElementById('rrHistBtn')) return;
-    const bar = document.querySelector('.topbar > div:last-child');
-    if (bar) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ghost';
-      btn.id = 'rrHistBtn';
-      btn.style.fontSize = '12px';
-      btn.onclick = togglePanel;
-      bar.insertBefore(btn, bar.firstChild);
+    if (!document.getElementById('rrHistNavBtn')) {
+      const nav = document.querySelector('.sidebar-nav');
+      if (nav) {
+        const navBtn = document.createElement('button');
+        navBtn.type = 'button';
+        navBtn.className = 'sidebar-nav-item';
+        navBtn.id = 'rrHistNavBtn';
+        navBtn.style.marginTop = '8px';
+        navBtn.style.borderTop = '1px solid rgba(255,255,255,0.06)';
+        navBtn.innerHTML = '<span>&#128339;</span><span>Run History</span><span class="nav-count" id="rrHistNavCnt">0</span>';
+        navBtn.onclick = togglePanel;
+        nav.appendChild(navBtn);
+      }
     }
-    const wrap = document.querySelector('.wrap');
-    if (wrap) {
-      const panel = document.createElement('div');
-      panel.id = 'rrHistPanel';
-      panel.className = 'card';
-      panel.style.cssText = 'display:none;border-color:#334155;padding:14px 16px';
-      wrap.insertBefore(panel, wrap.firstChild);
+    if (!document.getElementById('rrHistBtn')) {
+      const bar = document.querySelector('.topbar > div:last-child');
+      if (bar) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ghost';
+        btn.id = 'rrHistBtn';
+        btn.style.fontSize = '12px';
+        btn.onclick = togglePanel;
+        bar.insertBefore(btn, bar.firstChild);
+      }
+    }
+    if (!document.getElementById('rrHistPanel')) {
+      const wrap = document.querySelector('.wrap') || document.querySelector('.main');
+      if (wrap) {
+        const panel = document.createElement('div');
+        panel.id = 'rrHistPanel';
+        panel.className = 'card';
+        panel.style.cssText = 'display:none;border-color:#334155;padding:14px 16px;margin-bottom:14px';
+        wrap.insertBefore(panel, wrap.firstChild);
+      }
     }
     render();
   }
@@ -36,14 +53,22 @@
   function togglePanel() {
     const p = document.getElementById('rrHistPanel');
     if (!p) return;
-    p.style.display = p.style.display === 'none' ? '' : 'none';
-    if (p.style.display !== 'none') render();
+    const show = p.style.display === 'none';
+    p.style.display = show ? '' : 'none';
+    const navBtn = document.getElementById('rrHistNavBtn');
+    if (navBtn) navBtn.classList.toggle('active', show);
+    if (show) {
+      render();
+      p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   function render() {
     const all = load();
     const btn = document.getElementById('rrHistBtn');
     if (btn) btn.textContent = `🕒 History (${all.length})`;
+    const cnt = document.getElementById('rrHistNavCnt');
+    if (cnt) cnt.textContent = String(all.length);
 
     const panel = document.getElementById('rrHistPanel');
     if (!panel || panel.style.display === 'none') return;

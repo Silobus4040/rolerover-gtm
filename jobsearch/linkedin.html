@@ -462,6 +462,7 @@ async function scrapeOne(role, country, btn, customDate, customMax) {
     });
     if (!res.ok) throw new Error('Server returned ' + res.status);
     await res.json(); // just the instant "started" ack - the real server-side flag is what matters now
+    window.RRRunHistory?.add({ platform: 'linkedin', query: role, location: country, status: 'STARTED' });
     $('pageStatus').innerHTML = '<span style="color:var(--teal)">&#10003; Started - watching for real progress...</span>';
     await loadCoverage(); // picks up the real 'scraping' status immediately; the watcher below takes it from here
   } catch (err) {
@@ -516,7 +517,7 @@ loadCoverage().then(watchInProgress);
 // === Direct LinkedIn Query Runner (1-by-1, 1000 max, 30d) ===
 (function() {
   const LI_PHRASES = ['send your cv', 'forward your cv', 'submit your cv', 'apply via email', 'hiring', 'we are hiring', 'vacancy', 'hiring remote', 'hiring onsite'];
-  const selected = new Set(['submit your cv', 'apply via email', 'hiring', 'we are hiring', 'vacancy']);
+  const selected = new Set();
   let stopReq = false;
   const tokEl = $('liApifyToken');
   if (tokEl) tokEl.value = localStorage.getItem('rr_apify_token') || '';
