@@ -7,8 +7,8 @@
 <title>RoleRover &middot; Facebook Post Search</title>
 <style>
   :root{
-    --bg:#0b0f17; --card:#121826; --card2:#161d2d; --line:#232c40; --text:#e8ecf4; --mute:#8b96ad;
-    --lime:#D4FF33; --teal:#00FFCC; --red:#f87171; --orange:#fb923c; --blue:#60a5fa; --amber:#fbbf24;
+    --bg:#0b0f17; --card:#121826; --line:#232c40; --text:#e8ecf4; --mute:#8b96ad;
+    --lime:#D4FF33; --teal:#00FFCC; --red:#f87171; --blue:#60a5fa;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -26,7 +26,7 @@
   .sidebar-foot a{color:var(--lime);text-decoration:none;font-weight:700}
   .app-main{flex:1;min-width:0}
   .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--bg);flex-wrap:wrap;gap:10px}
-  .wrap{max-width:1200px;margin:0 auto;padding:20px 20px 60px}
+  .wrap{max-width:1160px;margin:0 auto;padding:20px 20px 60px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
   button{cursor:pointer;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;color:#0b0f17;background:linear-gradient(90deg,var(--lime),var(--teal))}
   button:disabled{opacity:.5;cursor:not-allowed}
@@ -35,17 +35,13 @@
   button.small{padding:5px 11px;font-size:12px}
   label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:5px;font-weight:700}
   input,select{width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:9px;padding:8px 10px;font:inherit}
-  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;align-items:center}
   .tab-btn{background:#0d1320;border:1px solid var(--line);color:var(--mute);padding:9px 16px;border-radius:10px;font-weight:700}
   .tab-btn.active{background:var(--lime);color:#0b0f17;border-color:var(--lime)}
   .pill-box{display:flex;flex-wrap:wrap;gap:6px}
-  .preset-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#0d1320;border:1px solid var(--line);color:var(--mute);cursor:pointer;user-select:none}
+  .preset-pill{display:inline-flex;align-items:center;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;background:#0d1320;border:1px solid var(--line);color:var(--mute);cursor:pointer;user-select:none}
   .preset-pill:hover{border-color:var(--lime);color:var(--text)}
   .preset-pill.active{background:var(--lime);color:#0b0f17;border-color:var(--lime);font-weight:700}
-  .stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-  .stat-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-  .stat-card b{display:block;font-size:24px;font-weight:800}
-  .stat-card span{color:var(--mute);font-size:12px}
   table.g-tbl{width:100%;border-collapse:collapse}
   table.g-tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
   table.g-tbl td{padding:9px 8px;border-bottom:1px solid #1a2236;vertical-align:middle}
@@ -55,7 +51,7 @@
   .b-run{background:#60a5fa22;color:var(--blue);border:1px solid #60a5fa55}
   .b-ok{background:#00ffcc22;color:var(--teal);border:1px solid #00ffcc55}
   .b-err{background:#f8717122;color:var(--red);border:1px solid #f8717155}
-  .log-box{background:#090d14;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;max-height:190px;overflow-y:auto;line-height:1.5}
+  .log-box{background:#090d14;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;max-height:180px;overflow-y:auto;line-height:1.5;margin-top:14px}
 </style>
 </head>
 <body>
@@ -97,28 +93,21 @@
     <div class="topbar">
       <div>
         <h2 style="margin:0;font-size:18px">Facebook Post Search</h2>
-        <div style="font-size:12px;color:var(--mute)">Auto-populated Role &times; Country demand + Broad CV/Email phrases &middot; 30-day window &middot; auto-ingests to `AEzEs5bufc7EgSZW`</div>
+        <div style="font-size:12px;color:var(--mute)" id="creditBadge">Pick a role or CV phrase + location and run</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <button type="button" class="ghost" id="btnCheckCredit">Check Credit</button>
+        <button type="button" class="ghost" id="btnSettings">&#9881;&#65039; Settings</button>
         <button type="button" class="ghost" id="btnRefreshDemand">&#8635; Refresh Roles</button>
         <button type="button" id="btnStopRun" class="ghost" style="display:none;border-color:#f87171;color:#f87171">Stop</button>
       </div>
     </div>
 
     <div class="wrap">
-      <div class="stats-bar">
-        <div class="stat-card"><b id="stDemand">0</b><span>User-Demanded Roles</span></div>
-        <div class="stat-card"><b id="stDone" style="color:var(--teal)">0</b><span>Runs Finished</span></div>
-        <div class="stat-card"><b id="stPosts">0</b><span>Raw Posts Found</span></div>
-        <div class="stat-card"><b id="stEmails" style="color:var(--lime)">0</b><span>Posts With Email</span></div>
-      </div>
-
-      <!-- COMPACT SETTINGS -->
-      <div class="card" style="padding:14px 18px">
-        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:12px;align-items:end">
+      <!-- COLLAPSED SETTINGS PANEL -->
+      <div id="settingsPanel" class="card" style="display:none;border-color:#334155">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;align-items:end">
           <div>
-            <label for="apifyToken">Apify Token (browser-only)</label>
+            <label for="apifyToken">Apify API Token</label>
             <input id="apifyToken" type="password" placeholder="apify_api_...">
           </div>
           <div>
@@ -129,36 +118,45 @@
             <label for="maxPosts">Max Posts / Query</label>
             <input id="maxPosts" type="number" min="10" max="1000" value="100">
           </div>
-          <div>
-            <label for="cityScope">City / Location Scope (free text)</label>
-            <input id="cityScope" list="cityScopeList" placeholder="Type city, state, country, or Country-Wide" value="Country-Wide (use row country)">
-            <datalist id="cityScopeList"></datalist>
-          </div>
         </div>
-        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:12px">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;align-items:center;font-size:12px">
           <label style="display:flex;align-items:center;gap:6px;margin:0;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer">
             <input type="checkbox" id="chkMonitorMode" checked style="width:auto"> Dedup (`monitorMode`)
           </label>
           <label style="display:flex;align-items:center;gap:6px;margin:0;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer">
-            <input type="checkbox" id="chkAutoIngest" checked style="width:auto"> Auto-ingest to `AEzEs5bufc7EgSZW`
+            <input type="checkbox" id="chkAutoIngest" checked style="width:auto"> Auto-ingest to pipeline
           </label>
-          <span id="creditBadge" style="color:var(--teal);margin-left:auto"></span>
+          <button type="button" class="ghost small" id="btnCheckCredit">Check Apify Credit</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <input id="customCityInput" placeholder="Add preset city (e.g. Manchester, UK)" style="max-width:260px">
+          <input id="customUidInput" placeholder="Optional FB UID" style="max-width:160px">
+          <button type="button" class="ghost small" id="btnLookupUid">Lookup UID</button>
+          <button type="button" class="ghost small" id="btnAddCity">+ Save Preset</button>
         </div>
       </div>
 
       <!-- MODE TABS -->
       <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabRoles">By Role (User Demand)</button>
+        <button type="button" class="tab-btn active" id="tabRoles">By Role</button>
         <button type="button" class="tab-btn" id="tabBroad">Broad CV &amp; Hiring Phrases</button>
       </div>
 
-      <!-- VIEW 1: BY ROLE (USER DEMAND) -->
+      <!-- VIEW 1: BY ROLE -->
       <div id="viewRoles" class="card">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-          <input id="roleFilter" placeholder="Filter by role or country..." style="max-width:240px">
-          <div class="pill-box" id="rolePrefixPills"></div>
-          <button type="button" id="btnRunSelectedRoles" style="margin-left:auto">&#9889; Run Selected Roles (<span id="selRoleCount">0</span>)</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px">
+          <div>
+            <label for="roleFilter">Filter Role or Country</label>
+            <input id="roleFilter" placeholder="e.g. Software Engineer, NG...">
+          </div>
+          <div>
+            <label for="cityScope">Location (free text or preset)</label>
+            <input id="cityScope" list="cityScopeList" value="Country-Wide (use row country)" placeholder="Type city, state, or country">
+            <datalist id="cityScopeList"></datalist>
+          </div>
+          <button type="button" id="btnRunSelectedRoles">&#9889; Run Selected (<span id="selRoleCount">0</span>)</button>
         </div>
+        <div class="pill-box" id="rolePrefixPills" style="margin-bottom:12px"></div>
         <div style="overflow-x:auto">
           <table class="g-tbl">
             <thead>
@@ -166,7 +164,6 @@
                 <th style="width:30px"><input type="checkbox" id="chkAllRoles" style="width:auto"></th>
                 <th>Role</th>
                 <th>Country</th>
-                <th>Users</th>
                 <th>Queries</th>
                 <th>Status</th>
                 <th>Posts / Email</th>
@@ -180,24 +177,21 @@
 
       <!-- VIEW 2: BROAD PHRASES -->
       <div id="viewBroad" class="card" style="display:none">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <div style="margin-bottom:12px">
+          <label>1. Select Phrases</label>
           <div class="pill-box" id="broadPills"></div>
-          <button type="button" id="btnRunBroad" style="margin-left:auto">&#9889; Run Selected Phrases</button>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
-          <input id="customCityInput" placeholder="Add city (e.g. Abuja or Manchester, UK)" style="max-width:260px">
-          <input id="customUidInput" placeholder="Optional FB UID" style="max-width:150px">
-          <button type="button" class="ghost small" id="btnLookupUid">Lookup UID</button>
-          <button type="button" class="ghost small" id="btnAddCity">+ Add City</button>
+        <div style="margin-bottom:14px">
+          <label>2. Select Locations (or type any location)</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input id="broadFreeLoc" placeholder="Optional free-text location (e.g. Ikeja, Lagos or London, UK)" style="max-width:360px">
+          </div>
+          <div class="pill-box" id="broadCityPills"></div>
         </div>
-        <div class="pill-box" id="broadCityPills"></div>
+        <button type="button" id="btnRunBroad">&#9889; Run Selected Phrases</button>
       </div>
 
-      <!-- LIVE LOG -->
-      <div class="card">
-        <label>Live Execution Log</label>
-        <div class="log-box" id="logBox">Ready.</div>
-      </div>
+      <div class="log-box" id="logBox" style="display:none"></div>
     </div>
   </main>
 </div>
@@ -232,24 +226,23 @@ const state = {
   broad: new Set(['send your cv', 'forward your cv', 'submit your cv', 'apply via email', 'hiring', 'we are hiring', 'vacancy']),
   locations: JSON.parse(localStorage.getItem('rr_fb_locations_v2') || 'null') || DEFAULT_LOCATIONS,
   running: false,
-  stopRequested: false,
-  stats: { done: 0, posts: 0, emails: 0 }
+  stopRequested: false
 };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function log(msg, cls = '') {
+  const box = $('logBox');
+  box.style.display = 'block';
   const d = document.createElement('div');
   if (cls) d.style.color = cls;
   d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-  $('logBox').appendChild(d);
-  $('logBox').scrollTop = $('logBox').scrollHeight;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
 }
 
 function renderControls() {
-  $('cityScopeList').innerHTML = state.locations.map(l =>
-    `<option value="${esc(l.label)}">`
-  ).join('');
+  $('cityScopeList').innerHTML = state.locations.map(l => `<option value="${esc(l.label)}">`).join('');
 
   $('rolePrefixPills').innerHTML = ROLE_PREFIXES.map(p =>
     `<span class="preset-pill ${state.rolePrefixes.has(p) ? 'active' : ''}" data-rp="${esc(p)}">${esc(p)} {role}</span>`
@@ -274,7 +267,7 @@ function renderControls() {
     };
   });
 
-  $('broadCityPills').innerHTML = state.locations.filter(l => l.mode !== 'country').map((l, idx) => {
+  $('broadCityPills').innerHTML = state.locations.filter(l => l.mode !== 'country').map(l => {
     const realIdx = state.locations.indexOf(l);
     return `<span class="preset-pill ${l.active ? 'active' : ''}" data-bloc="${realIdx}">${esc(l.label)}</span>`;
   }).join('');
@@ -293,26 +286,19 @@ function buildRoleQueries(row) {
   const matched = state.locations.find(l => l.label.toLowerCase() === rawLoc.toLowerCase());
   const isCountryWide = !rawLoc || matched?.mode === 'country' || /^country-?wide/i.test(rawLoc);
   const isGlobal = matched?.mode === 'global' || /^(global|worldwide|anywhere)/i.test(rawLoc);
-  const suffix = isGlobal
-    ? 'worldwide'
-    : (isCountryWide ? (row.country === 'GLOBAL' ? 'worldwide' : row.country) : rawLoc.split(',')[0].trim());
+  const suffix = isGlobal ? 'worldwide' : (isCountryWide ? (row.country === 'GLOBAL' ? 'worldwide' : row.country) : rawLoc.split(',')[0].trim());
   const uid = matched?.uid || '';
   const country = matched?.country || (isGlobal ? 'GLOBAL' : row.country);
   const locLabel = isCountryWide ? row.country : rawLoc;
-  const prefixes = Array.from(state.rolePrefixes);
-  return prefixes.map(p => ({
+  return Array.from(state.rolePrefixes).map(p => ({
     query: uid ? `${p} ${row.role}` : `${p} ${row.role} ${suffix}`,
-    uid,
-    country,
-    keyword: row.role,
-    locLabel
+    uid, country, keyword: row.role, locLabel
   }));
 }
 
 function renderRoles() {
   const q = ($('roleFilter').value || '').toLowerCase().trim();
   const filtered = state.roles.filter(r => !q || r.role.toLowerCase().includes(q) || r.country.toLowerCase().includes(q));
-  $('stDemand').textContent = state.roles.length;
   $('selRoleCount').textContent = state.roles.filter(r => r.selected).length;
 
   $('rolesBody').innerHTML = filtered.map(r => {
@@ -323,13 +309,12 @@ function renderRoles() {
       <td><input type="checkbox" data-rchk="${idx}" ${r.selected ? 'checked' : ''} style="width:auto"></td>
       <td><b>${esc(r.role)}</b></td>
       <td>${esc(r.country === 'GLOBAL' ? 'Worldwide' : r.country)}</td>
-      <td><b style="color:var(--lime)">${r.user_count || 1}</b></td>
       <td style="font-size:12px;color:var(--mute)">${qs.map(x => esc(x.query)).join(' &middot; ')}</td>
       <td><span class="badge ${bCls}">${esc(r.status || 'READY')}</span></td>
       <td>${r.posts != null ? `${r.posts} / <b style="color:var(--lime)">${r.emails}</b>` : '-'}</td>
       <td style="text-align:right"><button type="button" class="ghost small" data-runrole="${idx}" ${state.running ? 'disabled' : ''}>Run</button></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--mute);padding:24px">No roles loaded yet. Click Refresh Roles.</td></tr>';
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--mute);padding:24px">No roles loaded yet. Click Refresh Roles.</td></tr>';
 
   $('rolesBody').querySelectorAll('[data-rchk]').forEach(el => {
     el.onchange = () => {
@@ -343,14 +328,12 @@ function renderRoles() {
 }
 
 async function loadDemand() {
-  log('Loading user-demanded Role x Country matrix...', '#60a5fa');
   try {
     const res = await fetch(API_BASE + '/rr-linkedin-coverage');
     const txt = await res.text();
     const data = txt ? JSON.parse(txt) : [];
     state.roles = (Array.isArray(data) ? data : []).map(r => ({ ...r, selected: false, status: 'READY', posts: null, emails: null }));
     renderRoles();
-    log(`Loaded ${state.roles.length} Role x Country combos from user signups.`, '#5eead4');
   } catch (e) {
     log('Failed loading demand: ' + e.message, '#f87171');
   }
@@ -375,7 +358,7 @@ async function runSingleApifyQuery(target) {
     ...(target.uid ? { location: target.uid } : {})
   };
 
-  log(`Apify: "${target.query}" (${target.locLabel}, since ${startDate})...`, '#60a5fa');
+  log(`Apify: "${target.query}" (${target.locLabel})...`, '#60a5fa');
   const startRes = await fetch(`https://api.apify.com/v2/acts/${FB_POST_ACTOR}/runs?token=${encodeURIComponent(token)}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input)
   }).then(r => r.json());
@@ -396,13 +379,6 @@ async function runSingleApifyQuery(target) {
   const posts = (dsItems || []).length;
   const emails = (dsItems || []).filter(p => EMAIL_RE.test(String(p.message || p.text || p.postText || ''))).length;
 
-  state.stats.done++;
-  state.stats.posts += posts;
-  state.stats.emails += emails;
-  $('stDone').textContent = state.stats.done;
-  $('stPosts').textContent = state.stats.posts;
-  $('stEmails').textContent = state.stats.emails;
-
   if (autoIngest && posts > 0) {
     const ing = await fetch(API_BASE + '/ingest-apify-social-dataset', {
       method: 'POST',
@@ -422,7 +398,7 @@ async function runSingleApifyQuery(target) {
 
 async function runRoleRows(roleRows) {
   const token = $('apifyToken').value.trim();
-  if (!token) { alert('Enter your Apify API token first.'); return; }
+  if (!token) { $('settingsPanel').style.display = ''; alert('Enter your Apify API token in Settings first.'); return; }
   localStorage.setItem('rr_apify_token', token);
   state.running = true; state.stopRequested = false;
   $('btnStopRun').style.display = '';
@@ -451,10 +427,13 @@ async function runRoleRows(roleRows) {
 
 async function runBroad() {
   const token = $('apifyToken').value.trim();
-  if (!token) { alert('Enter your Apify API token first.'); return; }
+  if (!token) { $('settingsPanel').style.display = ''; alert('Enter your Apify API token in Settings first.'); return; }
   localStorage.setItem('rr_apify_token', token);
+
   const locs = state.locations.filter(l => l.active && l.mode !== 'country');
-  if (!locs.length) { alert('Select at least 1 city/location pill below.'); return; }
+  const freeLoc = $('broadFreeLoc').value.trim();
+  if (freeLoc) locs.push({ label: freeLoc, uid: '', country: 'NG', mode: /^(global|worldwide)/i.test(freeLoc) ? 'global' : '' });
+  if (!locs.length) { alert('Select a city pill or type a location.'); return; }
 
   state.running = true; state.stopRequested = false;
   $('btnStopRun').style.display = '';
@@ -464,7 +443,7 @@ async function runBroad() {
       if (state.stopRequested) break;
       const query = loc.uid ? phrase : (loc.mode === 'global' ? `${phrase} remote` : `${phrase} ${suffix}`);
       try {
-        await runSingleApifyQuery({ query, uid: loc.uid || '', country: loc.country, keyword: 'hiring', locLabel: loc.label });
+        await runSingleApifyQuery({ query, uid: loc.uid || '', country: loc.country || 'NG', keyword: 'hiring', locLabel: loc.label });
       } catch (e) {
         log(`"${query}" failed: ${e.message}`, '#f87171');
       }
@@ -474,6 +453,7 @@ async function runBroad() {
 }
 
 $('apifyToken').value = localStorage.getItem('rr_apify_token') || '';
+$('btnSettings').onclick = () => { const p = $('settingsPanel'); p.style.display = p.style.display === 'none' ? '' : 'none'; };
 $('tabRoles').onclick = () => { $('tabRoles').classList.add('active'); $('tabBroad').classList.remove('active'); $('viewRoles').style.display = ''; $('viewBroad').style.display = 'none'; };
 $('tabBroad').onclick = () => { $('tabBroad').classList.add('active'); $('tabRoles').classList.remove('active'); $('viewBroad').style.display = ''; $('viewRoles').style.display = 'none'; };
 $('cityScope').oninput = renderRoles;
