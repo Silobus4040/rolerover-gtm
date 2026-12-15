@@ -112,7 +112,7 @@
         <div style="font-size:12px;color:var(--mute)">Auto-populated from real user signups &middot; no manual role or country entry</div>
       </div>
       <div style="display:flex;gap:8px">
-        <button type="button" class="ghost" onclick="window.RR_SOCIAL_SAFETY.openWelcomeGate(true)" style="border-color:#00ffcc66;color:var(--teal)">🛡️ Safety Guide</button><button type="button" class="ghost" id="btnRefresh">&#8635; Refresh</button>
+        <button type="button" class="ghost" id="btnLiSettings">&#9881;&#65039; Settings</button><button type="button" class="ghost" onclick="window.RR_SOCIAL_SAFETY.openWelcomeGate(true)" style="border-color:#00ffcc66;color:var(--teal)">🛡️ Safety Guide</button><button type="button" class="ghost" id="btnRefresh">&#8635; Refresh</button>
         <button type="button" id="btnScrapeAll">&#9889; Scrape All Flagged (<span id="flaggedCount">0</span>)</button>
       </div>
     </div>
@@ -125,28 +125,12 @@
         <div class="stat-card"><b id="sSufficient" style="color:var(--teal)">0</b><span>Sufficient &middot; Skipped</span></div>
       </div>
 
-      <!-- COMPACT LINKEDIN DIRECT QUERY RUNNER -->
-      <div class="card" style="padding:16px 18px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-          <b style="font-size:14px;color:#fff">Direct LinkedIn Post Search (1-by-1 &middot; Auto-Ingest to `AEzEs5bufc7EgSZW`)</b>
-          <span id="liDirectStatus" style="font-size:12px;color:var(--teal)"></span>
-        </div>
-        <div style="display:grid;grid-template-columns:1.6fr 1.2fr 1.2fr .7fr .8fr;gap:10px;align-items:end;margin-bottom:10px">
+      <!-- COLLAPSED SETTINGS PANEL -->
+      <div id="liSettingsPanel" class="card" style="display:none;padding:14px 18px;border-color:#334155">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;align-items:end">
           <div>
             <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">APIFY TOKEN</label>
             <input id="liApifyToken" type="password" placeholder="apify_api_..." style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
-          </div>
-          <div>
-            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">LOCATION (FREE TEXT)</label>
-            <input id="liLocInput" list="liLocList" value="Lagos" placeholder="e.g. Lagos, Nigeria, London, Worldwide" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
-            <datalist id="liLocList">
-              <option value="Lagos"><option value="Abuja"><option value="Port Harcourt"><option value="Nigeria">
-              <option value="London"><option value="UK"><option value="USA"><option value="Canada"><option value="worldwide">
-            </datalist>
-          </div>
-          <div>
-            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">OPTIONAL ROLE / CUSTOM</label>
-            <input id="liRoleInput" placeholder="e.g. Software Engineer" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
           </div>
           <div>
             <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">WINDOW</label>
@@ -159,6 +143,28 @@
           <div>
             <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">MAX POSTS</label>
             <input id="liMaxPosts" type="number" min="10" max="1000" value="1000" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPACT LINKEDIN DIRECT QUERY RUNNER -->
+      <div class="card" style="padding:16px 18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <b style="font-size:14px;color:#fff">Direct LinkedIn Post Search</b>
+          <span id="liDirectStatus" style="font-size:12px;color:var(--teal)"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-bottom:10px">
+          <div>
+            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">LOCATION (FREE TEXT)</label>
+            <input id="liLocInput" list="liLocList" value="Lagos" placeholder="e.g. Lagos, Nigeria, London, Worldwide" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
+            <datalist id="liLocList">
+              <option value="Lagos"><option value="Abuja"><option value="Port Harcourt"><option value="Nigeria">
+              <option value="London"><option value="UK"><option value="USA"><option value="Canada"><option value="worldwide">
+            </datalist>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:4px;font-weight:700">OPTIONAL ROLE / CUSTOM</label>
+            <input id="liRoleInput" placeholder="e.g. Software Engineer" style="width:100%;background:#0d1320;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 9px;font:inherit">
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -538,10 +544,11 @@ loadCoverage().then(watchInProgress);
     box.scrollTop = box.scrollHeight;
   }
 
+  $('btnLiSettings').onclick = () => { const p = $('liSettingsPanel'); p.style.display = p.style.display === 'none' ? '' : 'none'; };
   $('btnLiStop').onclick = () => { stopReq = true; };
   $('btnLiRun1by1').onclick = async () => {
     const token = $('liApifyToken').value.trim();
-    if (!token) { alert('Enter your Apify API token first.'); return; }
+    if (!token) { $('liSettingsPanel').style.display = ''; alert('Enter your Apify API token in Settings first.'); return; }
     localStorage.setItem('rr_apify_token', token);
     const loc = $('liLocInput').value.trim();
     const role = $('liRoleInput').value.trim();
