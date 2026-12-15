@@ -130,8 +130,9 @@
             <input id="maxPosts" type="number" min="10" max="1000" value="100">
           </div>
           <div>
-            <label for="cityScope">City / Location Scope</label>
-            <select id="cityScope"></select>
+            <label for="cityScope">City / Location Scope (free text)</label>
+            <input id="cityScope" list="cityScopeList" placeholder="Type city, state, country, or Country-Wide" value="Country-Wide (use row country)">
+            <datalist id="cityScopeList"></datalist>
           </div>
         </div>
         <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:12px">
@@ -246,8 +247,8 @@ function log(msg, cls = '') {
 }
 
 function renderControls() {
-  $('cityScope').innerHTML = state.locations.map((l, i) =>
-    `<option value="${i}">${esc(l.label)}</option>`
+  $('cityScopeList').innerHTML = state.locations.map(l =>
+    `<option value="${esc(l.label)}">`
   ).join('');
 
   $('rolePrefixPills').innerHTML = ROLE_PREFIXES.map(p =>
@@ -288,17 +289,23 @@ function renderControls() {
 }
 
 function buildRoleQueries(row) {
-  const loc = state.locations[Number($('cityScope').value || 0)] || state.locations[0];
-  const suffix = loc.mode === 'global'
+  const rawLoc = ($('cityScope').value || '').trim();
+  const matched = state.locations.find(l => l.label.toLowerCase() === rawLoc.toLowerCase());
+  const isCountryWide = !rawLoc || matched?.mode === 'country' || /^country-?wide/i.test(rawLoc);
+  const isGlobal = matched?.mode === 'global' || /^(global|worldwide|anywhere)/i.test(rawLoc);
+  const suffix = isGlobal
     ? 'worldwide'
-    : (loc.mode === 'country' ? (row.country === 'GLOBAL' ? 'worldwide' : row.country) : loc.label.split(',')[0].trim());
+    : (isCountryWide ? (row.country === 'GLOBAL' ? 'worldwide' : row.country) : rawLoc.split(',')[0].trim());
+  const uid = matched?.uid || '';
+  const country = matched?.country || (isGlobal ? 'GLOBAL' : row.country);
+  const locLabel = isCountryWide ? row.country : rawLoc;
   const prefixes = Array.from(state.rolePrefixes);
   return prefixes.map(p => ({
-    query: loc.uid ? `${p} ${row.role}` : `${p} ${row.role} ${suffix}`,
-    uid: loc.uid || '',
-    country: loc.country || row.country,
+    query: uid ? `${p} ${row.role}` : `${p} ${row.role} ${suffix}`,
+    uid,
+    country,
     keyword: row.role,
-    locLabel: loc.mode === 'country' ? row.country : loc.label
+    locLabel
   }));
 }
 
@@ -469,6 +476,7 @@ async function runBroad() {
 $('apifyToken').value = localStorage.getItem('rr_apify_token') || '';
 $('tabRoles').onclick = () => { $('tabRoles').classList.add('active'); $('tabBroad').classList.remove('active'); $('viewRoles').style.display = ''; $('viewBroad').style.display = 'none'; };
 $('tabBroad').onclick = () => { $('tabBroad').classList.add('active'); $('tabRoles').classList.remove('active'); $('viewBroad').style.display = ''; $('viewRoles').style.display = 'none'; };
+$('cityScope').oninput = renderRoles;
 $('cityScope').onchange = renderRoles;
 $('roleFilter').oninput = renderRoles;
 $('chkAllRoles').onchange = () => { const c = $('chkAllRoles').checked; state.roles.forEach(r => r.selected = c); renderRoles(); };
